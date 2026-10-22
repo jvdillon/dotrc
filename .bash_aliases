@@ -12,6 +12,8 @@
 
 export MANPAGER='vim +Man!'
 
+alias trash='gio trash'
+
 # uvr is now in ~/.local/bin/uvr (symlink to ~/research/docs/ubuntu/uvr)
 # To get the function + RESEARCH_ROOT exported, source it:
 #   source ~/.local/bin/uvr
@@ -421,7 +423,7 @@ now () {
 
 
 # --- System
-alias df='df -h'
+alias df='df -h'  # -i for inode
 alias bc='bc -l'
 
 # # Create PDF:
