@@ -181,3 +181,7 @@ case ":${PATH}:" in
 esac
 
 [ -f ~/.secrets ] && . ~/.secrets
+
+
+# Added by Antigravity CLI installer
+export PATH="/usr/local/bin:$PATH"
