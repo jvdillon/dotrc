@@ -7,13 +7,16 @@
 ## Not to be regarded as suitable for any purpose
 ## Not guaranteed to return correct answers
 
-scale = 6
-
 define pi() {
     return 4 * a(1)
 }
+
+# bc values keep the scale they were computed at; 20 digits keeps `pi` and `e`
+# accurate at scale<=20 without printing 100 digits. Call pi()/e(1) for more.
+scale = 20
 pi = pi()
 e = e(1)
+scale = 6
 
 # True mathematical modulo (result has same sign as y)
 define mod(x, y) {
@@ -115,7 +118,7 @@ define remainder(x, y) {
         return int_remainder(x, y)
     }
     scale = os
-    return x - round_down(x, y)
+    return x - y * int(x / y)
 }
 
 # Greatest common divisor of x and y
@@ -123,8 +126,8 @@ define int_gcd(x, y) {
     auto r, os
     os = scale
     scale = 0
-    x /= 1
-    y /= 1
+    x = abs(x / 1)
+    y = abs(y / 1)
     while (y > 0) {
         r = x % y
         x = y
@@ -136,6 +139,8 @@ define int_gcd(x, y) {
 
 define gcd(x, y) {
     auto r, os
+    x = abs(x)
+    y = abs(y)
     os = scale
     scale = 0
     if (x == x / 1 && y == y / 1) {
@@ -156,8 +161,8 @@ define int_lcm(x, y) {
     auto r, m, os
     os = scale
     scale = 0
-    x /= 1
-    y /= 1
+    x = abs(x / 1)
+    y = abs(y / 1)
     m = x * y
     while (y > 0) {
         r = x % y
@@ -170,7 +175,7 @@ define int_lcm(x, y) {
 }
 
 define lcm(x, y) {
-    return x * y / gcd(x, y)
+    return abs(x * y) / gcd(x, y)
 }
 
 # Remove largest possible power of 2 from x
@@ -338,6 +343,7 @@ define coth(x) {
 }
 
 define asinh(x) {
+    if (x < 0) return -asinh(-x)
     return l(x + sqrt(x^2 + 1))
 }
 
@@ -514,6 +520,12 @@ define pow(x, y) {
         }
         scale *= 2
         p = x^iy
+        scale = os
+        return p / 1
+    }
+    if (ix == 0) {
+        scale = os * 2 + 1
+        p = e(y * l(x))
         scale = os
         return p / 1
     }
@@ -982,6 +994,7 @@ define factorial(x) {
         return sqrt(a(1))
     }
     if (0 < x && x < 1) {
+        ibase = oib
         x += 1
         return factorial(x) / x
     }
@@ -992,6 +1005,7 @@ define factorial(x) {
     if (x < 0) {
         if (x == xx) {
             print "error: factorial undefined for negative integers\n"
+            ibase = oib
             return 0
         }
         x = -x
@@ -1051,22 +1065,10 @@ define logfactorial(x) {
         ibase = oib
         return l(factorial(x))
     }
-    if (0 < x && x < 1) {
-        x += 1
-        return logfactorial(x) - l(x)
-    }
     os = scale
     scale = 0
     xx = x / 1
     scale = os
-    if (x < 0) {
-        x = -x
-        a = a(1) * 4 * x
-        ibase = oib
-        na = s(a)
-        if (na <= 0) return 1 - 10^scale
-        return l(a) - l(na) - logfactorial(x)
-    }
     x2 = 2 * x
     os = scale
     scale = 0
@@ -1143,7 +1145,10 @@ define int_permutation(n, r) {
     scale = 0
     n /= 1
     r /= 1
-    if (n < 0 || r < 0 || r > n) return 0
+    if (n < 0 || r < 0 || r > n) {
+        scale = os
+        return 0
+    }
     p = 1
     for (i = n; i > n - r; i--) p *= i
     scale = os
@@ -1161,7 +1166,10 @@ define int_combination(n, r) {
     scale = 0
     n /= 1
     r /= 1
-    if (n < 0 || r < 0 || r > n) return 0
+    if (n < 0 || r < 0 || r > n) {
+        scale = os
+        return 0
+    }
     if (2 * r > n) r = n - r
     c = int_permutation(n, r) / factorial(r)
     scale = os
@@ -1286,11 +1294,14 @@ define arigeomean(a, b) {
 ## Error function and normal distribution
 
 define erf(x) {
-    auto s, t, b, n, x2, twonp1, eps
+    auto s, t, b, n, x2, twonp1, eps, os
     if (x == 0) return 0
     if (x < 0) return -erf(-x)
     if (x > 6) return 1
-    eps = A^-scale
+    os = scale
+    eps = A^-os
+    # The alternating series' terms peak near e^(x^2) <= 10^16 for x <= 6.
+    scale = os + 20
     x2 = x * x
     s = x
     b = x
@@ -1306,7 +1317,9 @@ define erf(x) {
         s += b
         if (n > 1000) break
     }
-    return s * 2 / sqrt(a(1))
+    s = s * 2 / sqrt(4 * a(1))
+    scale = os
+    return s / 1
 }
 
 define erfc(x) {
@@ -1357,7 +1370,7 @@ define cbrt(x) {
 # e^x - 1, accurate for small x (avoids cancellation in e(x) - 1 when e^x ≈ 1)
 define expm1(x) {
     auto t
-    t = 10^(-scale / 2)
+    t = 10^-int(scale / 2)
     if (abs(x) < t) {
         return x + x^2 / 2 + x^3 / 6 + x^4 / 24
     }
@@ -1371,7 +1384,7 @@ define log1p(x) {
         print "error: log1p requires x>-1\n"
         return 0
     }
-    t = 10^(-scale / 2)
+    t = 10^-int(scale / 2)
     if (abs(x) < t) {
         return x - x^2 / 2 + x^3 / 3 - x^4 / 4
     }
