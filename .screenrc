@@ -1,11 +1,14 @@
 # Skip the startup copyright notice.
 startup_message off
 
+# Advertise 256-color support to applications inside screen.
+term screen-256color
+
 # Dismiss on-screen messages after 1 second.
 msgwait 1
 
 # Use an audible bell instead of flashing the screen.
-#vbell_msg "beep"
+# vbell_msg "beep"
 vbell off
 
 # Use Ctrl-x as the command prefix instead of the default Ctrl-a.
