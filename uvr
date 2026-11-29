@@ -8,4 +8,4 @@ while [[ -n "$dir" ]]; do
     dir="${dir%/*}"
 done
 
-exec uv --quiet --project "${dir:-$HOME}" run --frozen "$@"
+exec uv --quiet --project "${dir:-$HOME}" run --frozen --no-sync "$@"
