@@ -14,6 +14,15 @@ export MANPAGER='vim +Man!'
 
 alias trash='gio trash'
 
+# Bare `tmux` or `tmux -s foo` attaches or creates; other tmux commands pass through.
+tmux() {
+    if [ $# -eq 0 ] || [ "$1" = -s ]; then
+        command tmux new -A "$@"
+    else
+        command tmux "$@"
+    fi
+}
+
 # uvr is now in ~/.local/bin/uvr (symlink to ~/research/docs/ubuntu/uvr)
 # To get the function + RESEARCH_ROOT exported, source it:
 #   source ~/.local/bin/uvr
