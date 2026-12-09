@@ -51,6 +51,13 @@ restart-dash-to-panel() {
 alias headlines='echo "summarize news.google.com; markdown; bullets per section; <15 words/bullet." | sagent --ephemeral | mdcat --width 80'
 
 
+sysload() {
+    ps -eo user:32,pcpu,pmem --no-headers |
+        awk '{c[$1]+=$2/100; m[$1]+=$3} END{\
+          for(u in c) if(c[u]>=0.002) printf "%-20s %7.3f %5.1f\n", u, c[u], m[u]}' |
+        sort -k2 -rn
+}
+
 # sudo apt install fd-find  (Ubuntu installs binary as fdfind)
 #
 # fdfind primer (find equivalent on right):
