@@ -15,7 +15,15 @@ export MANPAGER='vim +Man!'
 alias trash='gio trash'
 
 # Bare `tmux` or `tmux -s foo` attaches or creates; other tmux commands pass through.
+# `-s foo` attaches to the one session whose name contains foo, if no exact match.
 tmux() {
+    if [ "$1" = -s ] && [ -n "$2" ] && ! command tmux has-session -t "=$2" 2>/dev/null; then
+        local m n
+        m=$(command tmux ls -F '#S' 2>/dev/null | grep -F -- "$2")
+        n=$(printf '%s' "$m" | grep -c .)
+        if [ "$n" -gt 1 ]; then printf 'ambiguous:\n%s\n' "$m" >&2; return 1; fi
+        [ "$n" -eq 1 ] && set -- -s "$m" "${@:3}"
+    fi
     if [ $# -eq 0 ] || [ "$1" = -s ]; then
         command tmux new -A "$@"
     else
