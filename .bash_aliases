@@ -43,6 +43,10 @@ tmux() {
 
 alias fixaudio='systemctl --user restart pipewire pipewire-pulse wireplumber'
 
+# GNOME Snapshot replaced Cheese as the webcam app.
+# Glitchy unless: GSK_RENDERER=ngl snapshot
+alias cheese='snapshot'
+
 restart-dash-to-panel() {
     gnome-extensions disable dash-to-panel@jderose9.github.com
     gnome-extensions enable dash-to-panel@jderose9.github.com
