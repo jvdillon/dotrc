@@ -146,7 +146,7 @@ export _JAVA_OPTIONS="-Dsun.java2d.uiScale.enabled=true -Dsun.java2d.uiScale=2.0
 
 # Speed up GTK4 over X11 forwarding by disabling D-Bus session bus.
 if [ -n "$SSH_CONNECTION" ]; then
-    export DBUS_SESSION_BUS_ADDRESS="unix:path=/dev/null"
+    # export DBUS_SESSION_BUS_ADDRESS="unix:path=/dev/null"
     export GDK_BACKEND=x11
     export NO_AT_BRIDGE=1
     export GTK_MODULES=""
@@ -181,3 +181,7 @@ case ":${PATH}:" in
 esac
 
 [ -f ~/.secrets ] && . ~/.secrets
+
+# sshd with UsePAM no starts no logind session to set this; systemctl --user needs it.
+: "${XDG_RUNTIME_DIR:=/run/user/$(id -u)}"
+export XDG_RUNTIME_DIR
